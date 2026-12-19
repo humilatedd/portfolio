@@ -17,13 +17,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Клиент записывается за 15 секунд — заявка сразу в Telegram">
 <meta name="twitter:image" content="https://humistudio.ru/og.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314130e'/%3E%3Ctext x='16' y='24' font-family='Arial,Helvetica,sans-serif' font-size='19' font-weight='bold' fill='%23f3f1ea' text-anchor='middle'%3E%D0%A8%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<meta name="theme-color" content="#14130e">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="canonical" href="https://humistudio.ru/">
 <style>
+@font-face{font-family:'Space Grotesk';src:url('assets/space-grotesk-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
 :root{
   --paper:#f4f2ec; --paper2:#ebe8df; --ink:#14130e; --ink2:#3b3931;
-  --mut:#8a857a; --line:#dbd6c8; --sand:#cfc6b2; --accent:#5f6355;
+  --mut:#8a857a; --line:#dbd6c8; --sand:#cfc6b2; --accent:#5f6355; --lime:#c6f36a;
   --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
   --ease:cubic-bezier(.16,1,.3,1);
 }
@@ -55,9 +58,19 @@ header{position:sticky;top:0;z-index:60;background:rgba(244,242,236,.82);backdro
 header.scrolled{border-color:var(--line);box-shadow:0 10px 30px rgba(20,19,14,.07);background:rgba(244,242,236,.93)}
 nav{display:flex;align-items:center;justify-content:space-between;height:68px;transition:height .35s var(--ease)}
 header.scrolled nav{height:58px}
-.logo{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;display:flex;align-items:center;gap:9px;font-weight:600}
-.logo b{width:9px;height:9px;background:var(--ink);border-radius:50%;transition:transform .5s var(--ease)}
-.logo:hover b{transform:scale(1.5)}
+.logo{display:flex;align-items:center;gap:10px;line-height:1;text-transform:none;letter-spacing:0;font-weight:400}
+.logo-mark{width:34px;height:34px;flex:none;display:block;transition:transform .55s var(--ease)}
+.logo:hover .logo-mark{transform:translateY(-1px) rotate(-5deg)}
+.logo-text{display:flex;flex-direction:column;gap:2px}
+.logo-wm{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;letter-spacing:-.045em;color:var(--ink);line-height:1}
+.logo-sub{font-family:var(--mono);font-size:7.5px;letter-spacing:.27em;color:var(--mut);line-height:1}
+.logo-dot{transform-box:fill-box;transform-origin:center}
+.logo.pulse .logo-dot{animation:dotpulse .95s var(--ease)}
+@keyframes dotpulse{0%{transform:scale(1)}32%{transform:scale(2.1)}100%{transform:scale(1)}}
+.foot-brand{display:flex;align-items:center;gap:9px}
+.foot-brand svg{width:24px;height:24px;flex:none}
+.foot-brand .logo-wm{font-size:12px}
+.foot-brand .logo-sub{font-size:6.5px;letter-spacing:.22em}
 .links{display:flex;gap:26px;font-size:12.5px;color:var(--ink2)}
 .links a{position:relative;transition:color .25s}
 .links a:after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--ink);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
@@ -202,6 +215,53 @@ h2{font-size:clamp(25px,3.6vw,42px);letter-spacing:-.04em;font-weight:600;line-h
   letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;border-radius:2px}
 .note{font-family:var(--mono);font-size:11px;color:var(--mut);margin-top:18px}
 
+/* ---------- конструктор ---------- */
+.builder{display:grid;grid-template-columns:1.12fr .88fr;gap:18px;align-items:start}
+.presets{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.presets-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-right:4px}
+.preset{border:1px solid var(--line);background:transparent;border-radius:999px;padding:7px 12px;font-family:inherit;font-size:11px;color:var(--ink2);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.preset:hover{border-color:var(--ink);color:var(--ink)}
+.preset.is-active{background:var(--ink);color:#f4f2ec;border-color:var(--ink)}
+.preset-reset{border-style:dashed;color:var(--mut)}
+.b-opts{display:grid;gap:8px}
+.b-opt{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px 16px;cursor:pointer;transition:background .3s,border-color .3s,box-shadow .35s,transform .35s var(--ease)}
+.b-opt:hover{border-color:var(--sand);background:#f8f6f1;transform:translateY(-1px)}
+.b-opt input{position:absolute;opacity:0;pointer-events:none}
+.b-check{width:20px;height:20px;border:1px solid #c3bcaa;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;margin-top:1px;font-size:12px;line-height:1;color:transparent;transition:background .25s,border-color .25s,color .25s}
+.b-opt.is-on{border-color:var(--ink);background:#faf8f3;box-shadow:0 12px 28px rgba(20,19,14,.07)}
+.b-opt.is-on .b-check{background:var(--ink);border-color:var(--ink);color:var(--lime)}
+.b-body{flex:1;min-width:0}
+.b-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.b-name{font-size:13.5px;font-weight:600}
+.b-price{font-family:var(--mono);font-size:10.5px;color:var(--ink);white-space:nowrap}
+.b-desc{display:block;font-size:11.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+.b-time{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--mut);margin-top:7px}
+.b-opt-extra{background:var(--paper2)}
+.b-hint{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.55}
+.b-hint a{border-bottom:1px solid var(--line);transition:color .3s,border-color .3s;white-space:nowrap}
+.b-hint a:hover{color:var(--ink);border-color:var(--ink)}
+.b-sum{background:var(--ink);color:#f4f2ec;border-radius:16px;padding:24px 24px 22px;position:sticky;top:84px}
+.b-sum-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#8a857a;margin-bottom:14px}
+.b-list{list-style:none;display:grid;gap:8px;margin-bottom:14px;min-height:22px}
+.b-list li{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#d9d4c6;border-bottom:1px dashed #35322a;padding-bottom:8px}
+.b-list li:last-child{border-bottom:0;padding-bottom:0}
+.b-list li span:last-child{font-family:var(--mono);font-size:10px;color:#8a857a;white-space:nowrap}
+.b-list li.b-list-empty{color:#8a857a;border-bottom:0}
+.b-list li.b-list-save span:last-child{color:var(--lime)}
+.b-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-top:1px solid #35322a;padding-top:13px;margin-top:4px}
+.b-total span{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#8a857a}
+.b-total b{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:36px;letter-spacing:-.045em;line-height:1}
+.b-tag{display:inline-block;margin-top:10px;font-family:var(--mono);font-size:9.5px;color:var(--ink);background:var(--lime);border-radius:999px;padding:5px 9px;line-height:1.3}
+.b-tag.is-hint{background:transparent;border:1px solid #4a473d;color:#d9d4c6}
+.b-tag.is-off{display:none}
+.b-meta{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:#b5b1a6;margin-top:13px;padding-top:12px;border-top:1px solid #35322a}
+.b-meta b{color:#f4f2ec;font-weight:500}
+.b-meta-sup{border-top:0;padding-top:0;margin-top:8px}
+.b-meta[hidden]{display:none}
+.b-sum .btn{width:100%;justify-content:center;margin-top:17px;background:var(--lime);color:var(--ink)}
+.b-sum .btn:hover{background:#d4ff86}
+.b-note{font-size:10px;line-height:1.5;color:#8a857a;margin-top:12px}
+
 /* ---------- интеграции ---------- */
 .integrations{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .integration{background:var(--paper);padding:22px;transition:background .4s}
@@ -326,7 +386,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
   .files .row{grid-template-columns:30px 1fr;row-gap:6px}
   .files .meta,.files .go{grid-column:2;text-align:left}
   .sample-in{grid-template-columns:1fr;gap:24px}
-  .plans,.guar,.fit{grid-template-columns:1fr}
+  .plans,.guar,.fit,.builder{grid-template-columns:1fr}
+  .b-sum{position:static}
   .mobcta{display:block;position:fixed;left:14px;right:14px;bottom:14px;z-index:80;background:var(--ink);color:#f4f2ec;
     text-align:center;padding:14px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:0 14px 34px rgba(20,19,14,.32);
     transition:transform .3s var(--ease)}
@@ -354,11 +415,21 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
 <header id="header">
   <div class="wrap">
     <nav>
-      <a class="logo" href="#top"><b></b>HUMI Studio</a>
+      <a class="logo" href="#top" aria-label="HUMI Studio — на главную">
+        <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 5h32c6.1 0 11 4.9 11 11v24c0 6.1-4.9 11-11 11H27L14 61V51h-1C6.9 51 5 46.1 5 40V16C5 9.9 9.9 5 16 5Z" fill="#14130e"/>
+            <rect x="18.5" y="17" width="7" height="26" rx="3.5" fill="#f4f2ec"/>
+            <rect x="38.5" y="17" width="7" height="26" rx="3.5" fill="#f4f2ec"/>
+            <rect x="25.5" y="26.5" width="13" height="7" rx="3.5" fill="#f4f2ec"/>
+            <circle class="logo-dot" cx="52.5" cy="13.5" r="6" fill="#c6f36a" stroke="#f4f2ec" stroke-width="2.6"/>
+          </svg>
+        <span class="logo-text"><span class="logo-wm">HUMI</span><span class="logo-sub">STUDIO</span></span>
+      </a>
       <div class="links">
         <a class="hot" href="#sample">пример сайта</a>
         <a href="#how">как работает</a>
         <a href="#services">тарифы</a>
+        <a href="#build">собрать</a>
         <a href="#calc">потери</a>
         <a href="#faq">вопросы</a>
       </div>
@@ -372,6 +443,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
   <a href="#sample">пример сайта</a>
   <a href="#how">как работает</a>
   <a href="#services">тарифы</a>
+  <a href="#build">собрать запуск</a>
   <a href="#integrations">интеграции</a>
   <a href="#calc">сколько теряете</a>
   <a href="#faq">вопросы</a>
@@ -504,13 +576,84 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
         <a class="btn btn-ghost plan-btn" href="https://t.me/humilatedd" target="_blank">Обсудить</a>
       </div>
     </div>
-    <div class="note">Нужна только одна услуга? Бот — 15 000 ₽, страница — 12 000 ₽, интеграция — 20 000 ₽, аудит — 3 000 ₽, поддержка — 5 000 ₽/мес.</div>
+    <div class="note">Нужна только одна услуга? Бот — 15 000 ₽, страница — 12 000 ₽, интеграция — 20 000 ₽, аудит — 3 000 ₽, поддержка — 5 000 ₽/мес. <a href="#build" style="border-bottom:1px solid var(--line)">Собрать свой набор →</a></div>
+  </div>
+</section>
+
+<section id="build">
+  <div class="wrap">
+    <div class="sec-num">03 · собери запуск</div>
+    <h2 class="reveal">Соберите запуск под себя</h2>
+    <p class="lead reveal">Отметьте, что нужно. Цена и срок посчитаются сразу — без звонков и ТЗ.</p>
+
+    <div class="builder reveal">
+      <div>
+        <div class="presets">
+          <span class="presets-label">быстрый выбор</span>
+          <button type="button" class="preset" data-preset="min">Минимум</button>
+          <button type="button" class="preset is-active" data-preset="opt">Оптимум</button>
+          <button type="button" class="preset preset-reset" data-preset="reset">сбросить</button>
+        </div>
+
+        <div class="b-opts" id="bOpts">
+          <label class="b-opt is-on" data-key="landing">
+            <input type="checkbox" checked>
+            <span class="b-check">✓</span>
+            <span class="b-body">
+              <span class="b-row"><span class="b-name">Лендинг с записью</span><span class="b-price">12 000 ₽</span></span>
+              <span class="b-desc">Услуги, цены, мастера, кнопка записи в Telegram. Адаптив, хостинг, HTTPS.</span>
+              <span class="b-time">1–2 дня</span>
+            </span>
+          </label>
+          <label class="b-opt is-on" data-key="bot">
+            <input type="checkbox" checked>
+            <span class="b-check">✓</span>
+            <span class="b-body">
+              <span class="b-row"><span class="b-name">Telegram-бот приёма заявок</span><span class="b-price">15 000 ₽</span></span>
+              <span class="b-desc">Клиент выбирает услугу и оставляет телефон, вам сразу приходит уведомление.</span>
+              <span class="b-time">2–3 дня</span>
+            </span>
+          </label>
+          <label class="b-opt is-on" data-key="integration">
+            <input type="checkbox" checked>
+            <span class="b-check">✓</span>
+            <span class="b-body">
+              <span class="b-row"><span class="b-name">Таблица или CRM</span><span class="b-price">20 000 ₽</span></span>
+              <span class="b-desc">Все заявки собираются в Google-таблицу, Excel, Bitrix24 или amoCRM.</span>
+              <span class="b-time">+1–2 дня</span>
+            </span>
+          </label>
+          <label class="b-opt b-opt-extra" data-key="support">
+            <input type="checkbox">
+            <span class="b-check">✓</span>
+            <span class="b-body">
+              <span class="b-row"><span class="b-name">Поддержка и доработки</span><span class="b-price">5 000 ₽/мес</span></span>
+              <span class="b-desc">Слежу за ботом и таблицей, вношу правки. Можно отключить в любой момент.</span>
+              <span class="b-time">после запуска</span>
+            </span>
+          </label>
+        </div>
+
+        <div class="b-hint">Нужен CRM, отчёты и 2 месяца поддержки? Это «Максимум» — 49 000 ₽. <a href="https://t.me/humilatedd" target="_blank">Обсудим →</a></div>
+      </div>
+
+      <aside class="b-sum" aria-live="polite">
+        <div class="b-sum-label">ваш запуск</div>
+        <ul class="b-list" id="bList"></ul>
+        <div class="b-total"><span>итого</span><b id="bTotal">29 000 ₽</b></div>
+        <div class="b-tag" id="bTag">пакет «Оптимум» · выгода 18 000 ₽</div>
+        <div class="b-meta"><span>срок запуска</span><b id="bTime">3–4 дня</b></div>
+        <div class="b-meta b-meta-sup" id="bSup" hidden><span>поддержка</span><b>+ 5 000 ₽/мес</b></div>
+        <a class="btn btn-main" id="bCta" href="https://t.me/humilatedd" target="_blank">Отправить заявку в Telegram →</a>
+        <div class="b-note">Предоплата 50%, вторая половина — после демонстрации. Цена фиксируется до старта.</div>
+      </aside>
+    </div>
   </div>
 </section>
 
 <section id="integrations">
   <div class="wrap">
-    <div class="sec-num">03 · интеграции</div>
+    <div class="sec-num">04 · интеграции</div>
     <h2 class="reveal">Работает с тем, что у вас уже есть</h2>
     <p class="lead reveal">Заявки не нужно переносить руками — они попадают туда, где вам удобно.</p>
     <div class="integrations reveal">
@@ -528,7 +671,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
 
 <section id="trust">
   <div class="wrap">
-    <div class="sec-num">04 · гарантии</div>
+    <div class="sec-num">05 · гарантии</div>
     <h2 class="reveal">Снимаю риски: платите, когда видите результат</h2>
     <p class="lead reveal">Три правила, по которым работаю. Они прописаны в <a href="oferta.html" style="border-bottom:1px solid currentColor">оферте</a>.</p>
     <div class="guar reveal">
@@ -559,7 +702,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
 
 <section id="calc">
   <div class="wrap">
-    <div class="sec-num">05 · потери</div>
+    <div class="sec-num">06 · потери</div>
     <h2 class="reveal">Сколько вы теряете на пропущенных заявках</h2>
     <p class="lead reveal">Подвиньте ползунки — это простая арифметика, без продаж.</p>
     <div class="calc reveal">
@@ -581,7 +724,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
 
 <section id="work">
   <div class="wrap">
-    <div class="sec-num">06 · примеры</div>
+    <div class="sec-num">07 · примеры</div>
     <h2 class="reveal">Что уже работает</h2>
     <p class="lead reveal">Не картинки — открывается и работает. Проверьте сами.</p>
     <div class="files reveal">
@@ -609,7 +752,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
 
 <section id="faq">
   <div class="wrap">
-    <div class="sec-num">07 · вопросы</div>
+    <div class="sec-num">08 · вопросы</div>
     <h2 class="reveal">Частые вопросы</h2>
     <div class="faq" style="margin-top:26px">
       <div class="q reveal"><button>Сколько стоит и от чего зависит цена? <i>+</i></button><div class="a"><div>Пакет «Оптимум» — 29 000 ₽, страница записи — 12 000 ₽, бот — 15 000 ₽, интеграция с CRM/таблицей — 20 000 ₽, аудит — 3 000 ₽. Цена фиксируется до начала работы, без доплат в процессе.</div></div></div>
@@ -626,7 +769,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 48px}
 
 <section id="tech" style="padding:70px 0">
   <div class="wrap">
-    <div class="sec-num">08 · для проверки</div>
+    <div class="sec-num">09 · для проверки</div>
     <h2 class="reveal" style="font-size:clamp(22px,2.8vw,32px)">Если хотите проверить, что внутри</h2>
     <p class="lead reveal" style="margin-bottom:28px">Ничего понимать не нужно — это для тех, кто любит детали или хочет показать своему программисту. Бот написан на Python, обычным кодом, без «чёрных ящиков».</p>
     <div class="code-note">
@@ -672,7 +815,16 @@ async def finish_order(update, state, bot):
 
 <footer>
   <div class="wrap foot">
-    <div>© 2026 HUMI Studio · humistudio.ru · Роман Шестаков · Томск · <span id="clock"></span></div>
+    <div class="foot-brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M16 5h32c6.1 0 11 4.9 11 11v24c0 6.1-4.9 11-11 11H27L14 61V51h-1C6.9 51 5 46.1 5 40V16C5 9.9 9.9 5 16 5Z" fill="#14130e"/>
+            <rect x="18.5" y="17" width="7" height="26" rx="3.5" fill="#f4f2ec"/>
+            <rect x="38.5" y="17" width="7" height="26" rx="3.5" fill="#f4f2ec"/>
+            <rect x="25.5" y="26.5" width="13" height="7" rx="3.5" fill="#f4f2ec"/>
+            <circle cx="52.5" cy="13.5" r="6" fill="#c6f36a" stroke="#f4f2ec" stroke-width="2.6"/>
+          </svg>
+      <div>© 2026 HUMI Studio · humistudio.ru · Роман Шестаков · Томск · <span id="clock"></span></div>
+    </div>
     <div><a href="oferta.html">Публичная оферта</a> · <a href="privacy.html">Конфиденциальность</a> · <a href="https://t.me/humilatedd" target="_blank">Telegram</a> · <a href="tel:+79502634498">+7 950 263-44-98</a></div>
   </div>
 </footer>
@@ -744,6 +896,7 @@ function run() {
     setTimeout(() => { chat.lastElementChild.remove(); run(); }, 900);
   } else {
     bubble(item[0], item[1]);
+    if (item[0] === 'ok') logoPulse();
     setTimeout(run, item[0] === 'user' ? 1000 : 1300);
   }
 }
@@ -763,6 +916,140 @@ document.querySelectorAll('.q button').forEach((b) => b.addEventListener('click'
   document.querySelectorAll('.q').forEach((x) => { x.classList.remove('on'); x.querySelector('.a').style.maxHeight = null; });
   if (!on) { q.classList.add('on'); a.style.maxHeight = a.scrollHeight + 'px'; }
 }));
+
+// ---------- логотип: точка пульсирует при новой заявке ----------
+const brandLogo = document.querySelector('.logo');
+function logoPulse() {
+  if (!brandLogo) return;
+  brandLogo.classList.remove('pulse');
+  void brandLogo.offsetWidth;
+  brandLogo.classList.add('pulse');
+  setTimeout(() => brandLogo.classList.remove('pulse'), 1000);
+}
+
+// ---------- конструктор запуска ----------
+const bOpts = Array.from(document.querySelectorAll('.b-opt'));
+const bInputs = bOpts.map((o) => o.querySelector('input'));
+const bList = document.getElementById('bList');
+const bTotal = document.getElementById('bTotal');
+const bTag = document.getElementById('bTag');
+const bTime = document.getElementById('bTime');
+const bSup = document.getElementById('bSup');
+const bCta = document.getElementById('bCta');
+const bPrice = { landing: 12000, bot: 15000, integration: 20000, support: 5000 };
+const bName = { landing: 'Лендинг с записью', bot: 'Telegram-бот', integration: 'Таблица или CRM' };
+const bShort = { landing: 'лендинг', bot: 'Telegram-бот', integration: 'таблица/CRM' };
+
+function bRender() {
+  if (!bOpts.length) return;
+  const on = {};
+  bOpts.forEach((o) => {
+    const key = o.dataset.key;
+    const inp = o.querySelector('input');
+    on[key] = !!inp.checked;
+    o.classList.toggle('is-on', on[key]);
+  });
+  const baseKeys = ['landing', 'bot', 'integration'].filter((k) => on[k]);
+  const hasAll = baseKeys.length === 3;
+  let base = baseKeys.reduce((s, k) => s + bPrice[k], 0);
+  const support = !!on.support;
+
+  // список
+  bList.innerHTML = '';
+  if (!baseKeys.length) {
+    if (support) {
+      bList.innerHTML = '<li><span>Поддержка и доработки</span><span>5 000 ₽/мес</span></li>';
+    } else {
+      bList.innerHTML = '<li class="b-list-empty">Выберите услуги — покажу цену и срок</li>';
+    }
+  } else {
+    baseKeys.forEach((k) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span>' + bName[k] + '</span><span>' + bPrice[k].toLocaleString('ru-RU') + ' ₽</span>';
+      bList.appendChild(li);
+    });
+    if (hasAll) {
+      const li = document.createElement('li');
+      li.className = 'b-list-save';
+      li.innerHTML = '<span>Пакет «Оптимум»</span><span>−18 000 ₽</span>';
+      bList.appendChild(li);
+    }
+  }
+
+  // цена и срок
+  const fmt = (n) => n.toLocaleString('ru-RU');
+  if (baseKeys.length === 0 && !support) {
+    bTotal.textContent = '—';
+    bTag.className = 'b-tag is-off';
+    bTime.textContent = '—';
+    bCta.href = 'https://t.me/humilatedd';
+    bCta.textContent = 'Написать в Telegram →';
+  } else if (baseKeys.length === 0 && support) {
+    bTotal.textContent = '5 000 ₽/мес';
+    bTag.className = 'b-tag is-off';
+    bTime.textContent = 'после запуска';
+    bCta.href = 'https://t.me/humilatedd';
+    bCta.textContent = 'Написать в Telegram →';
+  } else {
+    bTotal.textContent = fmt(hasAll ? 29000 : base) + ' ₽';
+    bTime.textContent = bTimeFor(baseKeys, hasAll);
+    if (hasAll) {
+      bTag.className = 'b-tag';
+      bTag.textContent = 'пакет «Оптимум» · выгода 18 000 ₽';
+    } else {
+      bTag.className = 'b-tag is-hint';
+      bTag.textContent = 'свой набор';
+    }
+    if (baseKeys.length === 2 && on.landing && on.bot) {
+      bTag.className = 'b-tag is-hint';
+      bTag.textContent = 'добавьте таблицу — пакет 29 000 ₽';
+    }
+    if (baseKeys.length === 1 && on.landing) {
+      bTag.className = 'b-tag is-hint';
+      bTag.textContent = 'старт с одной страницы';
+    }
+    const parts = baseKeys.map((k) => bShort[k]);
+    let msg = 'Здравствуйте! Хочу собрать запуск: ' + parts.join(' + ');
+    msg += '. Итого: ' + fmt(hasAll ? 29000 : base) + ' ₽';
+    if (support) msg += ' + поддержка 5 000 ₽/мес';
+    if (hasAll) msg += ' (пакет «Оптимум»)';
+    msg += '.';
+    bCta.href = 'https://t.me/humilatedd?text=' + encodeURIComponent(msg);
+    bCta.textContent = 'Отправить заявку в Telegram →';
+  }
+  bSup.hidden = !support || baseKeys.length === 0;
+
+  // активный пресет
+  document.querySelectorAll('.preset').forEach((btn) => {
+    const p = btn.dataset.preset;
+    const isMin = baseKeys.length === 1 && on.landing && !support;
+    const isOpt = hasAll && !support;
+    btn.classList.toggle('is-active', (p === 'min' && isMin) || (p === 'opt' && isOpt));
+  });
+}
+
+function bTimeFor(keys, all) {
+  const has = (k) => keys.indexOf(k) >= 0;
+  if (all) return '3–4 дня';
+  if (has('landing') && has('bot') && !has('integration')) return '2–3 дня';
+  if (has('landing') && !has('bot') && !has('integration')) return '1–2 дня';
+  if (has('bot') && has('integration') && !has('landing')) return '3–4 дня';
+  if (has('landing') && has('integration') && !has('bot')) return '2–3 дня';
+  if (has('bot') && !has('landing') && !has('integration')) return '2–3 дня';
+  if (has('integration')) return '1–2 дня';
+  return '—';
+}
+
+bOpts.forEach((o) => o.querySelector('input').addEventListener('change', bRender));
+document.querySelectorAll('.preset').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = btn.dataset.preset;
+    const keys = p === 'min' ? ['landing'] : p === 'opt' ? ['landing', 'bot', 'integration'] : [];
+    bOpts.forEach((o) => { o.querySelector('input').checked = keys.indexOf(o.dataset.key) >= 0; });
+    bRender();
+  });
+});
+bRender();
 
 // ---------- калькулятор ----------
 const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
