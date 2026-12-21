@@ -275,25 +275,33 @@
   var vrBtn = document.getElementById('vrBtn');
   var status = document.getElementById('status');
   var currentSession = null;
+  var xrSupported = false;
 
   function setStatus(text) { status.textContent = text; }
 
   if (navigator.xr && navigator.xr.isSessionSupported) {
     navigator.xr.isSessionSupported('immersive-vr').then(function(supported){
       if (supported) {
+        xrSupported = true;
         vrBtn.disabled = false;
+        vrBtn.textContent = 'Войти в VR';
         setStatus('WebXR доступен. Нажмите «Войти в VR».');
       } else {
-        setStatus('WebXR недоступен в этом браузере. Откройте страницу в Meta Quest Browser или другом VR-браузере.');
+        vrBtn.disabled = false;
+        vrBtn.textContent = 'Смотреть сцену';
+        setStatus('WebXR недоступен в этом браузере. Сцену можно осмотреть мышью.');
       }
     }).catch(function(){
-      setStatus('WebXR недоступен. Откройте страницу в Meta Quest Browser или другом VR-браузере.');
+      vrBtn.disabled = false; vrBtn.textContent = 'Смотреть сцену';
+      setStatus('WebXR недоступен в этом браузере. Сцену можно осмотреть мышью.');
     });
   } else {
-    setStatus('WebXR недоступен. Откройте страницу в Meta Quest Browser или другом VR-браузере.');
+    vrBtn.disabled = false; vrBtn.textContent = 'Смотреть сцену';
+    setStatus('WebXR недоступен в этом браузере. Сцену можно осмотреть мышью.');
   }
 
   vrBtn.addEventListener('click', async function(){
+    if (!xrSupported) { enter.classList.add('hidden'); return; }
     if (!navigator.xr) return;
     try {
       vrBtn.disabled = true;
