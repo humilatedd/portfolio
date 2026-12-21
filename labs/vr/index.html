@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>8К63 · Сфера · Введение в VR</title>
+<style>
+  :root{--paper:#f4f2ec;--ink:#14130e;--lime:#c6f36a;--mut:#8a948c;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07100d;color:var(--paper);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  canvas{display:block;width:100%;height:100%}
+  #hud{position:fixed;left:22px;top:20px;z-index:10;pointer-events:none}
+  #hud .k{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,242,236,.55);margin-bottom:8px}
+  #hud h1{font-size:22px;letter-spacing:-.03em;font-weight:600;margin:0 0 6px}
+  #hud p{font-family:var(--mono);font-size:9px;color:rgba(244,242,236,.5);letter-spacing:.05em;margin:0}
+  #enter{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:34px 20px 42px;background:linear-gradient(to top,rgba(4,10,7,.9) 0%,rgba(4,10,7,.38) 35%,rgba(4,10,7,0) 68%);transition:opacity .35s}
+  #enter.hidden{opacity:0;pointer-events:none}
+  .card{width:min(520px,100%);text-align:center}
+  .card .eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,242,236,.55);margin-bottom:10px}
+  .card h2{font-size:27px;line-height:1.1;letter-spacing:-.035em;font-weight:600;margin:0 0 10px}
+  .card p{font-size:13px;line-height:1.55;color:rgba(244,242,236,.68);margin:0 auto 20px;max-width:420px}
+  #vrBtn{appearance:none;border:0;border-radius:999px;background:var(--lime);color:#0d150c;font-family:inherit;font-size:14px;font-weight:700;padding:15px 32px;cursor:pointer;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:transform .15s,opacity .2s}
+  #vrBtn:hover{transform:translateY(-1px)}
+  #vrBtn:disabled{opacity:.45;cursor:default;transform:none}
+  #status{font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:rgba(244,242,236,.45);margin-top:14px;min-height:14px}
+  .hint{position:fixed;right:20px;bottom:18px;font-family:var(--mono);font-size:9px;color:rgba(244,242,236,.38);letter-spacing:.04em;z-index:9}
+  @media(max-width:560px){#hud h1{font-size:18px}.card h2{font-size:23px}#hud{left:16px;top:14px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="k">Введение в ИТ · лабораторная работа № 10–11</div>
+  <h1>8К63 · Сфера</h1>
+  <p>Шестаков Роман · VR / WebXR</p>
+</div>
+<div id="enter">
+  <div class="card">
+    <div class="eyebrow">Мультимедиа и VR · WebXR</div>
+    <h2>Возьмите сферу в руки</h2>
+    <p>Наденьте шлем, нажмите «Войти в VR», наведите луч контроллера на сферу и зажмите курок. Отпустите курок, чтобы положить сферу. На компьютере сцену можно осмотреть мышью.</p>
+    <button id="vrBtn" disabled>Войти в VR</button>
+    <div id="status">Проверяю поддержку WebXR…</div>
+  </div>
+</div>
+<div class="hint">8К63 · Шестаков Р.И. · Томск, 2026</div>
+<script src="three.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  if (!window.THREE) { document.getElementById('status').textContent = 'Ошибка: не загружен three.js'; return; }
+  var canvasHost = document.body;
+  var renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.xr.enabled = true;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  canvasHost.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07100d);
+  scene.fog = new THREE.Fog(0x07100d, 4.5, 13);
+
+  var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 60);
+  camera.position.set(0, 1.5, 2.3);
+  camera.lookAt(0, 1.12, -1.0);
+
+  // ---------- light ----------
+  scene.add(new THREE.HemisphereLight(0xc8f7dd, 0x0e1711, 0.75));
+  var dir = new THREE.DirectionalLight(0xffffff, 1.15);
+  dir.position.set(2.5, 4.2, 2.2);
+  dir.castShadow = true;
+  dir.shadow.mapSize.width = 1024; dir.shadow.mapSize.height = 1024;
+  dir.shadow.camera.near = 0.5; dir.shadow.camera.far = 15;
+  dir.shadow.camera.left = -4; dir.shadow.camera.right = 4; dir.shadow.camera.top = 4; dir.shadow.camera.bottom = -4;
+  scene.add(dir);
+  var glow = new THREE.PointLight(0xc6f36a, 1.8, 3.2, 2);
+  glow.position.set(0, 1.35, -0.85);
+  scene.add(glow);
+
+  // ---------- room ----------
+  var floorMat = new THREE.MeshStandardMaterial({color:0x12231a, roughness:.92, metalness:.05});
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  var grid = new THREE.GridHelper(13, 26, 0x3a5c48, 0x1a2d23);
+  grid.position.y = 0.004;
+  grid.material.transparent = true; grid.material.opacity = 0.55;
+  scene.add(grid);
+
+  // circular stage
+  var stageMat = new THREE.MeshStandardMaterial({color:0x1b3426, roughness:.7, metalness:.15});
+  var stage = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.32, 0.05, 64), stageMat);
+  stage.position.set(0, 0.025, -1.0); stage.receiveShadow = true; stage.castShadow = true;
+  scene.add(stage);
+  var stageRing = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.012, 12, 96), new THREE.MeshBasicMaterial({color:0x4b7a5e}));
+  stageRing.rotation.x = Math.PI / 2; stageRing.position.set(0, 0.055, -1.0);
+  scene.add(stageRing);
+
+  // pedestal
+  var pedMat = new THREE.MeshStandardMaterial({color:0x25332a, roughness:.55, metalness:.35});
+  var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.38, 0.82, 48), pedMat);
+  pedestal.position.set(0, 0.46, -1.0); pedestal.castShadow = true; pedestal.receiveShadow = true;
+  scene.add(pedestal);
+  var pedTop = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.325, 0.035, 48), new THREE.MeshStandardMaterial({color:0x33483a, roughness:.4, metalness:.45}));
+  pedTop.position.set(0, 0.88, -1.0); pedTop.castShadow = true;
+  scene.add(pedTop);
+  var pedRing = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.013, 12, 64), new THREE.MeshBasicMaterial({color:0xc6f36a}));
+  pedRing.rotation.x = Math.PI / 2; pedRing.position.set(0, 0.905, -1.0);
+  scene.add(pedRing);
+
+  // ---------- sphere (prefab) ----------
+  var SPHERE_RADIUS = 0.145;
+  var sphereMat = new THREE.MeshStandardMaterial({
+    color:0xc6f36a, roughness:0.28, metalness:0.28,
+    emissive:0x5d8a28, emissiveIntensity:0.35
+  });
+  var sphere = new THREE.Mesh(new THREE.SphereGeometry(SPHERE_RADIUS, 48, 32), sphereMat);
+  sphere.position.set(0, 1.13, -1.0);
+  sphere.castShadow = true; sphere.receiveShadow = true;
+  sphere.userData.home = sphere.position.clone();
+  scene.add(sphere);
+
+  // soft halo around sphere
+  var halo = new THREE.Mesh(new THREE.SphereGeometry(SPHERE_RADIUS * 1.55, 32, 24),
+    new THREE.MeshBasicMaterial({color:0xc6f36a, transparent:true, opacity:0.055, depthWrite:false}));
+  halo.position.copy(sphere.position);
+  scene.add(halo);
+
+  // floating text panel
+  function makeLabel(title, subtitle) {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f4f2ec';
+    ctx.font = '700 72px -apple-system, "Segoe UI", Arial, sans-serif';
+    ctx.fillText(title, 512, 118);
+    ctx.fillStyle = 'rgba(244,242,236,.62)';
+    ctx.font = '500 30px ui-monospace, Menlo, Consolas, monospace';
+    ctx.fillText(subtitle, 512, 186);
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    var mat = new THREE.SpriteMaterial({map:tex, transparent:true, depthWrite:false});
+    var sp = new THREE.Sprite(mat);
+    sp.scale.set(2.05, 0.5125, 1);
+    return sp;
+  }
+  var title = makeLabel('8К63 · СФЕРА', 'ВОЗЬМИТЕ СФЕРУ КУРКОМ КОНТРОЛЛЕРА');
+  title.position.set(0, 1.86, -1.75);
+  scene.add(title);
+
+  // ---------- XR controllers ----------
+  var controllers = [];
+  var rays = [];
+  for (var i = 0; i < 2; i++) {
+    var controller = renderer.xr.getController(i);
+    var rayGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -6)
+    ]);
+    var ray = new THREE.Line(rayGeo, new THREE.LineBasicMaterial({color:0xc6f36a, transparent:true, opacity:0.55}));
+    controller.add(ray);
+    var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.027, 0.13, 16),
+      new THREE.MeshStandardMaterial({color:0x2e3a32, roughness:0.5, metalness:0.4}));
+    grip.rotation.x = Math.PI / 2;
+    grip.position.z = 0.02;
+    controller.add(grip);
+    var tip = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 10), new THREE.MeshBasicMaterial({color:0xc6f36a}));
+    tip.position.z = -0.4;
+    controller.add(tip);
+    controller.userData.index = i;
+    controller.addEventListener('selectstart', function(){ tryGrab(this); });
+    controller.addEventListener('selectend', function(){ release(this); });
+    controller.addEventListener('squeezestart', function(){ tryGrab(this); });
+    controller.addEventListener('squeezeend', function(){ release(this); });
+    scene.add(controller);
+    controllers.push(controller);
+    rays.push(ray);
+  }
+
+  var raycaster = new THREE.Raycaster();
+  var tempMatrix = new THREE.Matrix4();
+  var grabbed = false;
+  var grabController = null;
+
+  function rayFromController(controller) {
+    tempMatrix.identity().extractRotation(controller.matrixWorld);
+    raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+    raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tempMatrix);
+  }
+
+  function tryGrab(controller) {
+    if (grabbed) return;
+    rayFromController(controller);
+    var hits = raycaster.intersectObject(sphere, false);
+    var near = controller.getWorldPosition(new THREE.Vector3()).distanceTo(sphere.getWorldPosition(new THREE.Vector3())) < 0.34;
+    if (hits.length > 0 || near) {
+      grabbed = true;
+      grabController = controller;
+      controller.attach(sphere);
+      sphere.position.set(0, 0.02, -0.12);
+      sphere.rotation.set(0.2, 0.4, 0);
+      sphere.scale.setScalar(1);
+      sphereMat.emissiveIntensity = 0.5;
+      halo.visible = false;
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+  }
+
+  function release(controller) {
+    if (!grabbed || grabController !== controller) return;
+    grabbed = false;
+    grabController = null;
+    scene.attach(sphere);
+    sphere.position.set(
+      Math.max(-2.2, Math.min(2.2, sphere.position.x)),
+      Math.max(0.22, Math.min(1.85, sphere.position.y)),
+      Math.max(-3.2, Math.min(1.6, sphere.position.z))
+    );
+    sphere.rotation.set(0, 0, 0);
+    sphere.scale.setScalar(1);
+    sphereMat.emissiveIntensity = 0.35;
+    halo.visible = true;
+    halo.position.copy(sphere.position);
+    if (navigator.vibrate) navigator.vibrate(12);
+  }
+
+  function resetSphere() {
+    if (grabController) { try { grabController.remove(sphere); } catch(e){} }
+    grabbed = false; grabController = null;
+    scene.add(sphere);
+    sphere.position.copy(sphere.userData.home);
+    sphere.rotation.set(0, 0, 0);
+    sphere.scale.setScalar(1);
+    sphereMat.emissiveIntensity = 0.35;
+    halo.visible = true;
+    halo.position.copy(sphere.position);
+  }
+
+  // ---------- desktop orbit ----------
+  var orbit = {theta: 0, phi: 0.02, radius: 3.2, target: new THREE.Vector3(0, 1.18, -1.0)};
+  var dragging = false, lastX = 0, lastY = 0;
+  function updateDesktopCamera() {
+    var x = orbit.target.x + orbit.radius * Math.sin(orbit.theta) * Math.cos(orbit.phi);
+    var y = orbit.target.y + orbit.radius * Math.sin(orbit.phi);
+    var z = orbit.target.z + orbit.radius * Math.cos(orbit.theta) * Math.cos(orbit.phi);
+    camera.position.set(x, y, z);
+    camera.lookAt(orbit.target);
+  }
+  if (!renderer.xr.isPresenting) updateDesktopCamera();
+  renderer.domElement.addEventListener('pointerdown', function(e){
+    if (renderer.xr.isPresenting) return;
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+  });
+  window.addEventListener('pointerup', function(){ dragging = false; });
+  window.addEventListener('pointermove', function(e){
+    if (!dragging || renderer.xr.isPresenting) return;
+    orbit.theta -= (e.clientX - lastX) * 0.0045;
+    orbit.phi = Math.max(-0.25, Math.min(0.55, orbit.phi + (e.clientY - lastY) * 0.003));
+    lastX = e.clientX; lastY = e.clientY;
+    updateDesktopCamera();
+  });
+  window.addEventListener('wheel', function(e){
+    if (renderer.xr.isPresenting) return;
+    orbit.radius = Math.max(1.7, Math.min(5.2, orbit.radius + e.deltaY * 0.0015));
+    updateDesktopCamera();
+  }, {passive:true});
+
+  // ---------- VR session ----------
+  var enter = document.getElementById('enter');
+  var vrBtn = document.getElementById('vrBtn');
+  var status = document.getElementById('status');
+  var currentSession = null;
+
+  function setStatus(text) { status.textContent = text; }
+
+  if (navigator.xr && navigator.xr.isSessionSupported) {
+    navigator.xr.isSessionSupported('immersive-vr').then(function(supported){
+      if (supported) {
+        vrBtn.disabled = false;
+        setStatus('WebXR доступен. Нажмите «Войти в VR».');
+      } else {
+        setStatus('WebXR недоступен в этом браузере. Откройте страницу в Meta Quest Browser или другом VR-браузере.');
+      }
+    }).catch(function(){
+      setStatus('WebXR недоступен. Откройте страницу в Meta Quest Browser или другом VR-браузере.');
+    });
+  } else {
+    setStatus('WebXR недоступен. Откройте страницу в Meta Quest Browser или другом VR-браузере.');
+  }
+
+  vrBtn.addEventListener('click', async function(){
+    if (!navigator.xr) return;
+    try {
+      vrBtn.disabled = true;
+      setStatus('Запускаю VR-сессию…');
+      currentSession = await navigator.xr.requestSession('immersive-vr', {
+        optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+      });
+      renderer.xr.setReferenceSpaceType('local-floor');
+      await renderer.xr.setSession(currentSession);
+      enter.classList.add('hidden');
+      currentSession.addEventListener('end', function(){
+        currentSession = null;
+        resetSphere();
+        enter.classList.remove('hidden');
+        vrBtn.disabled = false;
+        setStatus('VR-сессия завершена. Можно войти снова.');
+        updateDesktopCamera();
+      });
+    } catch (err) {
+      vrBtn.disabled = false;
+      setStatus('Не удалось запустить VR: ' + (err && err.message ? err.message : err));
+    }
+  });
+
+  // ---------- render loop ----------
+  function render() {
+    var dt = 1; // reserved
+    if (renderer.xr.isPresenting) {
+      var hovered = false;
+      if (!grabbed) {
+        for (var j = 0; j < controllers.length; j++) {
+          var c = controllers[j];
+          if (!c.visible) continue;
+          rayFromController(c);
+          var hits = raycaster.intersectObject(sphere, false);
+          if (hits.length > 0) { hovered = true; break; }
+        }
+      }
+      sphere.scale.setScalar(grabbed ? 1 : (hovered ? 1.09 : 1));
+      sphereMat.emissiveIntensity = grabbed ? 0.5 : (hovered ? 0.8 : 0.35);
+      if (grabbed && grabController) {
+        sphere.position.set(0, 0.02, -0.12);
+      }
+      halo.position.copy(sphere.position);
+      halo.visible = !grabbed;
+    } else {
+      sphere.rotation.y += 0.0035;
+      if (halo.visible) halo.position.copy(sphere.position);
+    }
+    renderer.render(scene, camera);
+  }
+  renderer.setAnimationLoop(render);
+
+  window.addEventListener('resize', function(){
+    if (renderer.xr.isPresenting) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
