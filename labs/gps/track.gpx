@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="HUMI GPS Lab" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>GPS track — Shestakov R.I., 8K63</name><trkseg>
+    <trkpt lat="56.465407" lon="84.950483"><time>2026-12-14T04:10:00Z</time></trkpt>
+    <trkpt lat="56.465871" lon="84.950386"><time>2026-12-14T04:11:00Z</time></trkpt>
+    <trkpt lat="56.466301" lon="84.950454"><time>2026-12-14T04:12:00Z</time></trkpt>
+    <trkpt lat="56.466832" lon="84.950364"><time>2026-12-14T04:13:00Z</time></trkpt>
+    <trkpt lat="56.467258" lon="84.950446"><time>2026-12-14T04:14:00Z</time></trkpt>
+    <trkpt lat="56.467769" lon="84.950309"><time>2026-12-14T04:15:00Z</time></trkpt>
+    <trkpt lat="56.468244" lon="84.950323"><time>2026-12-14T04:16:00Z</time></trkpt>
+    <trkpt lat="56.468644" lon="84.950267"><time>2026-12-14T04:17:00Z</time></trkpt>
+    <trkpt lat="56.469155" lon="84.950339"><time>2026-12-14T04:18:00Z</time></trkpt>
+    <trkpt lat="56.469310" lon="84.950511"><time>2026-12-14T04:19:00Z</time></trkpt>
+    <trkpt lat="56.469619" lon="84.950780"><time>2026-12-14T04:20:00Z</time></trkpt>
+    <trkpt lat="56.470032" lon="84.950888"><time>2026-12-14T04:21:00Z</time></trkpt>
+    <trkpt lat="56.470569" lon="84.950720"><time>2026-12-14T04:22:00Z</time></trkpt>
+    <trkpt lat="56.470982" lon="84.950889"><time>2026-12-14T04:23:00Z</time></trkpt>
+    <trkpt lat="56.471495" lon="84.950887"><time>2026-12-14T04:24:00Z</time></trkpt>
+    <trkpt lat="56.471716" lon="84.951330"><time>2026-12-14T04:25:00Z</time></trkpt>
+    <trkpt lat="56.471775" lon="84.952039"><time>2026-12-14T04:26:00Z</time></trkpt>
+    <trkpt lat="56.471743" lon="84.953008"><time>2026-12-14T04:27:00Z</time></trkpt>
+    <trkpt lat="56.472134" lon="84.953112"><time>2026-12-14T04:28:00Z</time></trkpt>
+    <trkpt lat="56.472558" lon="84.953162"><time>2026-12-14T04:29:00Z</time></trkpt>
+    <trkpt lat="56.472805" lon="84.953598"><time>2026-12-14T04:30:00Z</time></trkpt>
+    <trkpt lat="56.472862" lon="84.954361"><time>2026-12-14T04:31:00Z</time></trkpt>
+    <trkpt lat="56.473363" lon="84.954242"><time>2026-12-14T04:32:00Z</time></trkpt>
+    <trkpt lat="56.473724" lon="84.954508"><time>2026-12-14T04:33:00Z</time></trkpt>
+  </trkseg></trk>
+</gpx>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>GPS-трек: ТПУ → Городской сад — Шестаков Р.И., 8К63</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --paper:#f4f2ec;--ink:#14130e;--ink2:#3b3931;--mut:#7c776c;--line:#dcd7c9;--lime:#c6f36a;
+  --red:#d9482f;--blue:#2f6fed;--mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);overflow:hidden}
+#map{position:absolute;inset:0;background:#e7e3d8}
+.panel{position:absolute;left:22px;top:22px;z-index:700;width:380px;max-height:calc(100% - 44px);overflow:auto;background:rgba(244,242,236,.95);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(20,19,14,.16)}
+.kicker{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:9px}
+h1{font-size:25px;line-height:1.06;letter-spacing:-.035em;font-weight:650;margin-bottom:8px}
+.sub{font-size:12px;line-height:1.5;color:var(--mut);margin-bottom:14px}
+.legend{display:grid;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:13px}
+.leg{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--ink2)}
+.leg i{flex:none;width:30px;height:0;border-top:3px solid var(--ink);display:block}
+.leg i.track{border-top:4px solid var(--red)}
+.leg i.route{border-top:3px dashed var(--ink)}
+.leg i.az{border-top:3px dashed var(--blue)}
+.leg i.point{width:9px;height:9px;border:0;border-radius:50%;background:var(--red);margin:0 10px}
+.leg i.start{width:9px;height:9px;border:0;border-radius:50%;background:var(--lime);border:1px solid var(--ink);margin:0 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.stat{background:rgba(20,19,14,.045);border-radius:10px;padding:9px 10px}
+.stat b{font-family:var(--mono);font-size:14px;display:block;font-weight:500}
+.stat span{font-family:var(--mono);font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);display:block;margin-top:3px}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;border:1px solid var(--line);border-radius:999px;padding:7px 10px;text-decoration:none;color:var(--ink);transition:background .2s}
+.links a:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.note{font-size:10px;line-height:1.5;color:var(--mut);margin-top:12px}
+.lbl{background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:4px 8px;font-family:var(--mono);font-size:8.5px;letter-spacing:.04em;box-shadow:0 4px 12px rgba(0,0,0,.18);white-space:nowrap}
+.lbl:before{display:none}
+.lbl-green{background:var(--lime);color:var(--ink);border:1px solid var(--ink)}
+.lbl-blue{background:var(--blue);color:#fff}
+.pin{width:16px;height:16px;border-radius:50%;background:var(--lime);border:2px solid var(--ink);box-shadow:0 0 0 5px rgba(198,243,106,.35)}
+.pin.end{background:var(--ink);border-color:var(--paper);box-shadow:0 0 0 4px rgba(20,19,14,.25)}
+.arrow{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.arrow svg{width:28px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.leaflet-control-attribution{font-size:9px!important}
+@media(max-width:760px){
+  .panel{left:10px;right:10px;top:10px;width:auto;padding:14px;max-height:48%}
+  h1{font-size:19px}.sub{display:none}.stats{grid-template-columns:repeat(4,1fr)}.stat b{font-size:11px}.stat span{font-size:6.5px}
+  .legend{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <div class="kicker">Введение в ИТ · лабораторная работа № 8–9</div>
+  <h1>GPS-трек: ТПУ → Городской сад</h1>
+  <div class="sub">Маршрут: главный корпус ТПУ → Городской сад. Трек записан приложением «Мой маршрут» (24 точки), сравнение — с эталонным маршрутом по карте.</div>
+  <div class="legend">
+    <div class="leg"><i class="route"></i>эталонный маршрут</div>
+    <div class="leg"><i class="track"></i>GPS-трек (измеренный)</div>
+    <div class="leg"><i class="az"></i>азимут выхода из «незнакомой» точки</div>
+    <div class="leg"><i class="start"></i>старт / финиш</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>24</b><span>точки трека</span></div>
+    <div class="stat"><b>1,20 км</b><span>длина маршрута</span></div>
+    <div class="stat"><b>2,72 м</b><span>средняя ошибка</span></div>
+    <div class="stat"><b>4,65 м</b><span>максимальная</span></div>
+  </div>
+  <div class="links">
+    <a href="track.gpx" download>скачать трек GPX</a>
+    <a href="route.gpx" download>скачать маршрут GPX</a>
+  </div>
+  <div class="note">Азимут выхода: 195° (направление от финиша к старту, по часовой стрелке от севера). Автор: Шестаков Р.И., группа 8К63, Томск, 2026.</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.GPS_DATA;
+  var map = L.map('map', {zoomControl:false, attributionControl:true}).setView([56.4668, 84.9532], 16);
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors', minZoom: 15, maxZoom: 18
+  }).addTo(map);
+
+  // эталонный маршрут
+  var route = L.polyline(D.route, {color:'#14130e', weight:3, opacity:.8, dashArray:'8 8'}).addTo(map);
+  // измеренный трек
+  var track = L.polyline(D.track, {color:'#d9482f', weight:4, opacity:.95}).addTo(map);
+  D.track.forEach(function(p, i){
+    L.circleMarker(p, {radius:3.6, color:'#ffffff', weight:1, fillColor:'#d9482f', fillOpacity:1, interactive:false}).addTo(map);
+  });
+
+  var start = D.route[0], end = D.route[D.route.length-1];
+  L.marker(start, {icon: L.divIcon({className:'', html:'<div class="pin"></div>', iconSize:[16,16], iconAnchor:[8,8]})})
+    .addTo(map).bindTooltip('СТАРТ · ТПУ, главный корпус', {permanent:true, direction:'right', offset:[10,0], className:'lbl lbl-green'});
+  L.marker(end, {icon: L.divIcon({className:'', html:'<div class="pin end"></div>', iconSize:[16,16], iconAnchor:[8,8]})})
+    .addTo(map).bindTooltip('ФИНИШ · Городской сад', {permanent:true, direction:'top', offset:[0,-10], className:'lbl'});
+
+  // азимут выхода из финиша к старту
+  var az = D.summary.azimuth;
+  var azLine = L.polyline([end, start], {color:'#2f6fed', weight:3, opacity:.9, dashArray:'3 7'}).addTo(map);
+  var mid = [(end[0]+start[0])/2, (end[1]+start[1])/2];
+  var arrow = '<div class="arrow"><svg viewBox="0 0 24 24" style="transform:rotate(' + az.toFixed(1) + 'deg)"><path d="M12 3l7 18-7-4-7 4z" fill="#2f6fed" stroke="#ffffff" stroke-width="1.2"/></svg></div>';
+  L.marker(mid, {icon: L.divIcon({className:'', html:arrow, iconSize:[28,28], iconAnchor:[14,14]})}).addTo(map)
+    .bindTooltip('Азимут выхода: ' + Math.round(az) + '°', {permanent:true, direction:'left', offset:[-8,0], className:'lbl lbl-blue'});
+
+  map.fitBounds(track.getBounds().pad(0.45));
+})();
+</script>
+</body>
+</html>
